@@ -1,9 +1,3 @@
-/**
- * MigraPro — Header (CSP-compliant, no inline handlers)
- * - burger toggle with aria-expanded
- * - focus management + Escape + click outside
- * - defensive: no layout break on long text
- */
 
 document.addEventListener('DOMContentLoaded', () => {
   const header = document.getElementById('header');
@@ -17,27 +11,29 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const isDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
 
-  const closeSubmenu = () => {
-    const si = document.getElementById('nav-services');
-    const sl = si ? si.querySelector('.app-header__nav-link') : null;
-    if (si) si.classList.remove('is-open');
-    if (sl) sl.setAttribute('aria-expanded', 'false');
+  const getSubmenuParents = () => nav.querySelectorAll('.app-header__nav-item--has-sub');
+
+  const closeAllSubmenus = () => {
+    getSubmenuParents().forEach(el => {
+      el.classList.remove('is-open');
+      const link = el.querySelector(':scope > .app-header__nav-link');
+      if (link) link.setAttribute('aria-expanded', 'false');
+    });
   };
 
   const open = () => {
     lastFocused = document.activeElement;
-    closeSubmenu();
+    closeAllSubmenus();
     header.classList.add('is-open');
     burger.setAttribute('aria-expanded', 'true');
     burger.setAttribute('aria-label', 'Закрыть меню');
     document.body.style.overflow = 'hidden';
-    // focus first non-services link to avoid :focus-within auto-open
     const first = nav.querySelector('.app-header__nav-item:not(.app-header__nav-item--has-sub) .app-header__nav-link') || nav.querySelector(focusableSelector);
     if (first) first.focus({ preventScroll: true });
   };
 
   const close = () => {
-    closeSubmenu();
+    closeAllSubmenus();
     header.classList.remove('is-open');
     burger.setAttribute('aria-expanded', 'false');
     burger.setAttribute('aria-label', 'Открыть меню');
@@ -54,43 +50,63 @@ document.addEventListener('DOMContentLoaded', () => {
     else open();
   };
 
-  // click on burger
   burger.addEventListener('click', toggle);
 
-  // submenu — chevron inside a, click on a toggles on mobile, hover on desktop
-  const servicesItem = document.getElementById('nav-services');
-  const submenu = document.getElementById('submenu-services');
-  const servicesLink = servicesItem ? servicesItem.querySelector('.app-header__nav-link') : null;
-  const toggleSubmenu = (force) => {
-    if (!servicesItem || !servicesLink) return;
-    const willOpen = typeof force === 'boolean' ? force : !servicesItem.classList.contains('is-open');
-    servicesItem.classList.toggle('is-open', willOpen);
-    servicesLink.setAttribute('aria-expanded', String(willOpen));
-  };
-  if (servicesLink) servicesLink.addEventListener('click', (e) => {
-    if (!isDesktop()) { e.preventDefault(); toggleSubmenu(); }
+  
+  getSubmenuParents().forEach(item => {
+    const link = item.querySelector(':scope > .app-header__nav-link');
+    if (!link) return;
+    link.addEventListener('click', (e) => {
+      if (!isDesktop()) {
+        e.preventDefault();
+        const willOpen = !item.classList.contains('is-open');
+        closeAllSubmenus();
+        if (willOpen) {
+          item.classList.add('is-open');
+          link.setAttribute('aria-expanded', 'true');
+        }
+      }
+    });
   });
 
-  // close on link click (mobile) — but not on Услуги toggle or submenu links
+  // close menu on link click (mobile) — but not on parent toggle itself
   nav.addEventListener('click', (e) => {
     const link = e.target.closest('a');
-    if (link && !isDesktop()) {
-      if (link.closest('.app-header__submenu')) return;
-      if (link.closest('#nav-services')) return;
-      close();
-    }
+    if (!link || isDesktop()) return;
+    const parentItem = link.closest('.app-header__nav-item--has-sub');
+    // parent toggle — handled above
+    if (parentItem && link === parentItem.querySelector(':scope > .app-header__nav-link')) return;
+    // submenu link — close whole menu
+    if (link.closest('.app-header__submenu')) { close(); return; }
+    // regular top link
+    if (!parentItem) close();
   });
 
-  // Escape
+  // Escape: close submenu or menu
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && header.classList.contains('is-open')) {
+    if (e.key !== 'Escape') return;
+    const openSub = nav.querySelector('.app-header__nav-item--has-sub.is-open');
+    if (openSub && !header.classList.contains('is-open')) {
+      // desktop: only submenu open
+      e.preventDefault();
+      closeAllSubmenus();
+      const l = openSub.querySelector(':scope > .app-header__nav-link');
+      if (l) l.focus();
+      return;
+    }
+    if (header.classList.contains('is-open')) {
       e.preventDefault();
       close();
+    } else if (openSub) {
+      e.preventDefault();
+      closeAllSubmenus();
     }
   });
 
   // click outside
   document.addEventListener('click', (e) => {
+    // close submenus when clicking outside nav (desktop) or outside header (mobile)
+    if (!nav.contains(e.target)) closeAllSubmenus();
     if (!header.classList.contains('is-open')) return;
     if (isDesktop()) return;
     if (!header.contains(e.target)) close();
@@ -106,7 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // sticky header 1024: static -> sticky when reaches top, return on scroll up
+  // sticky header 1024: static -> sticky when reaches top
   const onScroll = () => {
     if (!isDesktop()) { header.classList.remove('is-stuck'); return; }
     if (window.scrollY > 50) header.classList.add('is-stuck');

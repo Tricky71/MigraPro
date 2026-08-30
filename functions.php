@@ -3,16 +3,30 @@ add_theme_support('title-tag');
 add_theme_support('post-thumbnails');
 add_theme_support('html5',['script','style']);
 
-// register_nav_menus(['primary'=>__('Главное меню','migrapro')]);
+require get_template_directory() . '/inc/walker.php';
 
-function migrapro_assets(){ 
-  wp_enqueue_style('migrapro', get_stylesheet_uri(), [], filemtime(get_template_directory().'/assets/css/styles.css'));
-  wp_enqueue_style('migrapro-main', get_template_directory_uri().'/assets/css/styles.css', [], filemtime(...));
-  wp_enqueue_script('migrapro', get_template_directory_uri().'/assets/js/script.js', [], filemtime(...), true);
+function migrapro_assets(){
+  $css = get_template_directory().'/assets/css/styles.css';
+  $js  = get_template_directory().'/assets/js/script.js';
+  wp_enqueue_style('migrapro-main', get_template_directory_uri().'/assets/css/styles.css', [], file_exists($css) ? filemtime($css) : '1.0');
+  wp_enqueue_script('migrapro', get_template_directory_uri().'/assets/js/script.js', [], file_exists($js) ? filemtime($js) : '1.0', true);
 }
-
 add_action('wp_enqueue_scripts','migrapro_assets');
 
+add_action('after_setup_theme', function(){
+  register_nav_menus(['primary'=>__('Главное меню','migrapro')]);
+});
+
+function migrapro_fallback_menu(){
+  echo '<ul class="app-header__nav-list">
+    <li class="app-header__nav-item"><a class="app-header__nav-link" href="#services">Услуги</a></li>
+    <li class="app-header__nav-item"><a class="app-header__nav-link" href="#employers">Работодателям</a></li>
+    <li class="app-header__nav-item"><a class="app-header__nav-link" href="#about">О нас</a></li>
+    <li class="app-header__nav-item"><a class="app-header__nav-link" href="#knowledge">База знаний</a></li>
+    <li class="app-header__nav-item"><a class="app-header__nav-link" href="#reviews">Отзывы</a></li>
+    <li class="app-header__nav-item"><a class="app-header__nav-link" href="#contacts">Контакты</a></li>
+  </ul>';
+}
 
 add_action('customize_register', function($wp){
   $wp->add_section('migrapro_header',['title'=>'Шапка','priority'=>30]);
@@ -31,5 +45,18 @@ add_action('customize_register', function($wp){
     'settings'=>'logo'
   ]));
   
+});
+
+add_action('init', function(){
+  register_post_type('service',[
+    'labels'=>['name'=>'Услуги','singular_name'=>'Услуга'],
+    'public'=>true, 'has_archive'=>true, 'rewrite'=>['slug'=>'services'],
+    'menu_icon'=>'dashicons-portfolio', 'supports'=>['title','editor','thumbnail','excerpt'],
+    'show_in_nav_menus'=>true, 
+  ]);
+});
+
+add_action('after_switch_theme', function(){
+  flush_rewrite_rules();
 });
 
