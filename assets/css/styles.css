@@ -185,7 +185,7 @@ a:hover { text-decoration: underline; }
   height: auto;
 
 }
-.app-header__logo-img {
+.app-header__logo img {
   display: block;
   width: 100%;
   height: auto;
