@@ -3,6 +3,10 @@
 <head>
   <meta charset="<?php bloginfo('charset'); ?>">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Fonts: woff2 with swap (Inter 400/500/700) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
   <?php wp_head(); ?>
 </head>
 <body class="app-page">
@@ -13,8 +17,8 @@
         <a class="app-header__logo" href="<?=esc_url(home_url('/'))?>" aria-label="МиграПро — на главную">
 
           <?php $logo_id = get_theme_mod('logo');
-            if($logo_id) echo wp_get_attachment_image($logo_id,'full',['class'=>'app-header__logo-img','width'=>160,'height'=>34]);
-            else echo '<img src="'.esc_url(get_theme_file_uri('assets/img/logo@2x.webp')).'" width="160" height="34" alt="МиграПро">'; 
+            if($logo_id) echo wp_get_attachment_image($logo_id,'full',['class'=>'app-header__logo-img','width'=>168,'height'=>34]);
+            else echo '<img src="'.esc_url(get_theme_file_uri('assets/img/logo@2x.webp')).'" width="168" height="36" alt="МиграПро">'; 
           ?>
           
         </a>
@@ -29,7 +33,7 @@
           </div>
           <div class="app-header__contact" aria-label="Контакты">
             <a class="app-header__phone" href="tel:<?=esc_html(get_theme_mod('phone','+7 (495) 859-00-51'))?>"><?=esc_html(get_theme_mod('phone','+7 (495) 859-00-51'))?></a>
-            <span class="app-header__hours"><?=esc_html(get_theme_mod('schedule'))?></span>
+            <span class="app-header__hours"><?=esc_html(get_theme_mod('schedule', 'Пн–Пт: 09:00–18:00'))?></span>
           </div>
           <a class="ui-button ui-button--primary app-header__cta" href="#consult">Бесплатная консультация</a>
           <a class="ui-icon-button app-header__icon-btn app-header__icon-btn--phone" href="tel:+74958590051" aria-label="Позвонить +7 (495) 859-00-51">

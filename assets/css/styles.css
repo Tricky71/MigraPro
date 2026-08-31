@@ -1035,11 +1035,11 @@ a:hover { text-decoration: underline; }
   .app-header { padding-left: 2.325vw; }
   .app-header-spacer { height: 2.7vw; }
   .app-header__inner { max-width: 87.13vw; padding-inline: 1vw; border-width: 0.052vw; border-radius: 0.83vw; box-shadow: 0 0.52vw 1.45vw rgba(10,30,80,0.1608); }
-  .app-header__bar { min-height: 2.81vw; padding-right: 1.51vw; gap: 1.66vw; }
+  .app-header__bar { min-height: 2.81vw; padding-right: 1.71vw; gap: 1.66vw; }
   .app-header__logo { width: 8.75vw; }
   .app-header__actions { gap: .73vw;}
   .app-header__messengers { gap: .73vw; }
-  .app-header__nav { height: 2.13vw; min-height: 2.13vw; padding-right: 1.57vw; gap: 1.66vw; border-top-width: 0.052vw; }
+  .app-header__nav { height: 2.13vw; min-height: 2.13vw; padding-right: 1.77vw; gap: 1.66vw; border-top-width: 0.052vw; }
   .app-header__nav-list { gap: 1.09vw; }
   .app-header__nav-link { font-size: 0.83vw; letter-spacing: 0.02vw; }
   .app-header__nav-link--with-chevron { gap: .31vw; }
