@@ -3,7 +3,14 @@ add_theme_support('title-tag');
 add_theme_support('post-thumbnails');
 add_theme_support('html5',['script','style']);
 
+function debug( $data ) {
+	echo '<pre>', var_dump( $data ), '</pre>';
+}
+
 require get_template_directory() . '/inc/walker.php';
+
+add_filter('acf/settings/save_json', fn()=>get_template_directory().'/acf-json');
+add_filter('acf/settings/load_json', function($p){ $p[] = get_template_directory().'/acf-json'; return $p; });
 
 function migrapro_assets(){
   $css = get_template_directory().'/assets/css/styles.css';
